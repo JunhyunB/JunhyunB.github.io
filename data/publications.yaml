@@ -4,8 +4,8 @@
   selected: true
   authors: "Sangjin Kim*, <strong>Jun-Hyun Bae</strong>*, Heechul Jung"
   venue: "Conference of the European Chapter of the Association for Computational Linguistics (EACL), Mar 2027"
-  thumb: "/images/eacl2027/clt-mlp-unlearning.png"
-  thumb_alt: "CLT-guided MLP unlearning framework from Figure 1"
+  thumb: "/images/eacl2027/fig1-overview.webp"
+  thumb_alt: "CLT-guided surgical unlearning overview from Figure 1"
 
 - id: aaai2026-ov-circuits
   type: conference
