@@ -12,7 +12,9 @@ AI/ML Postdoctoral Researcher @ Kyungpook National University
 
 ### Research Interests
 
-My research interests include mechanistic interpretability, AI alignment and safety, and robust generalization. I'm particularly interested in understanding why models behave the way they do and when we can trust them.
+My research investigates the interpretability and robustness of deep learning models, with the goal of making their behavior more reliable and controllable. My current focus is **mechanistic interpretability**, which seeks to characterize how neural networks encode semantic concepts within their internal components. I study how these concepts are organized in low-dimensional subspaces of weights and activations in both text-to-image diffusion models and language models, and how this structure can be exploited for training-free control, including concept removal, unlearning, and model merging.
+
+This work builds on my earlier research on **robust generalization**, including modular architectures for compositional reasoning and invariance-based methods for out-of-distribution generalization and debiasing. My broader objective is to connect interpretability with the design of **safe and trustworthy** models.
 
 ---
 

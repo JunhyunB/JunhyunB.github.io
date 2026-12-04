@@ -1,6 +1,6 @@
 ---
 ---
 
-My research focuses on mechanistic interpretability. Recently, I analyzed cross-attention OV circuits in text-to-image diffusion models and used Cross-Layer Transcoders to guide targeted MLP unlearning in language models.
+My research focuses on **mechanistic interpretability**—understanding how neural networks organize semantic concepts in internal subspaces and using that structure for training-free control. Recently, I analyzed cross-attention OV circuits in text-to-image diffusion models and used Cross-Layer Transcoders to guide surgical MLP unlearning in language models.
 
-I'm interested in building on this work to study AI alignment and safety.
+Building on earlier work in **robust generalization**, I aim to connect mechanistic understanding with **AI alignment and safety**.
