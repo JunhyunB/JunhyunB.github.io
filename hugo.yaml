@@ -1,5 +1,5 @@
 baseURL: https://JunhyunB.github.io/
-defaultContentLanguage: ko
+defaultContentLanguage: en
 defaultContentLanguageInSubdir: false
 theme: PaperMod
 
@@ -11,9 +11,9 @@ module:
       target: assets/images
 
 languages:
-  ko:
-    languageName: "한국어"
-    languageCode: ko
+  en:
+    languageName: "English"
+    languageCode: en
     weight: 1
     title: "junhyun.bae"
     menu:
@@ -38,32 +38,32 @@ languages:
           name: Search
           url: /search/
           weight: 40
-  en:
-    languageName: "English"
-    languageCode: en
+  ko:
+    languageName: "한국어"
+    languageCode: ko
     weight: 2
     title: "junhyun.bae"
     menu:
       main:
         - identifier: projects
           name: Publications
-          url: /en/projects/
+          url: /ko/projects/
           weight: 5
         - identifier: posts
           name: Posts
-          url: /en/posts/
+          url: /ko/posts/
           weight: 10
         - identifier: tags
           name: Tags
-          url: /en/tags/
+          url: /ko/tags/
           weight: 20
         - identifier: about
           name: About
-          url: /en/about/
+          url: /ko/about/
           weight: 30
         - identifier: search
           name: Search
-          url: /en/search/
+          url: /ko/search/
           weight: 40
 
 pagination:

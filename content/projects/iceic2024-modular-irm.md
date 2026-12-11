@@ -21,7 +21,7 @@ cover:
   paper="https://ieeexplore.ieee.org/document/10457174/"
 >}}
 
-{{< video src="/videos/iceic2024-modular-irm.mp4" poster="/videos/iceic2024-modular-irm.jpg" caption="다중 모듈 표현과 소프트 경쟁으로 의료 영상에서 다양한 인과 특징을 학습하는 Modular IRM" >}}
+{{< video src="/videos/iceic2024-modular-irm.mp4" poster="/videos/iceic2024-modular-irm.jpg" caption="Learning diverse causal cues in medical imaging with soft-competing modular representations" >}}
 
 ## Abstract
 
@@ -31,25 +31,25 @@ Despite the effectiveness of deep neural networks trained with Empirical Risk Mi
 
 ## Overview
 
-IRM은 여러 환경에서 공통으로 유효한 예측 규칙을 학습하도록 제약하지만, 표현 모델의 구조를 정해 주지는 않는다. 이 연구에서는 표현 모델을 여러 모듈로 나누고 입력에 따라 출력을 조합한다. 모듈들이 서로 다른 특징을 학습하도록 경쟁시키면서 전체 모델에는 IRM 목표를 적용한다.
+IRM constrains prediction across environments but does not prescribe the representation architecture. This work divides the representation model into modules and combines their outputs according to the input. The modules compete to learn different features while the full model trains with the IRM objective.
 
-Camelyon17에서 ResNet-18 모듈 네 개를 조합한 구성은 학습에 쓰지 않은 병원에서 83.5%를 기록했다. ResNet-101을 사용한 IRM은 72.9%였다. CheXpert에서는 최악 그룹 정확도가 높아진 대신 평균 정확도가 낮아져, 두 실험에서 개선되는 성능의 종류가 달랐다.
+On Camelyon17, a configuration with four ResNet-18 modules reaches 83.5% accuracy at a held-out hospital, compared with 72.9% for IRM using ResNet-101. On CheXpert, worst-group accuracy improves while average accuracy falls. The two experiments therefore show improvements in different performance measures.
 
 ![Modular IRM Framework](/images/iceic2024/diagram.webp)
 
-<p class="caption">제안 방법의 구조도. Modular data representation을 IRM 프레임워크 내에 통합한다.</p>
+<p class="caption">Overview of the proposed method: modular data representations integrated within the IRM framework.</p>
 
 ---
 
 ## Method
 
-IRM은 여러 environment에 걸쳐 invariant한 predictor를 찾는 목표를 주지만, 이를 위한 표현 모델의 구조까지 정해 주지는 않는다. 여기서는 이때 모델이 **일부 지배적인 invariant feature만 학습할 수 있다**는 가능성에 주목한다. Camelyon17-wilds와 CheXpert에서 IRM이 ERM보다 낮은 OOD 또는 worst-case 성능을 보이는 결과가 문제의 배경이다.
+IRM sets an objective for invariant prediction across environments, but does not prescribe the representation architecture. We explore the possibility that a monolithic model learns **only a limited set of dominant invariant features**. Lower OOD or worst-case performance for IRM than ERM on Camelyon17-wilds and CheXpert motivates this direction.
 
-이를 해결하기 위해 데이터 표현 모델 $\Phi$를 $N$개의 독립적인 모듈 $\{f_n\}_{n=1}^N$으로 분할한다. 각 모듈은 multi-head dot product attention을 통한 **competitive learning**으로 서로 다른 feature를 학습하도록 유도된다. 입력 자체가 query, 모듈 출력이 key/value로 작동하며, top-$k$ 모듈이 선택된다. Module collapse(소수 모듈만 계속 선택되는 현상)를 완화하기 위해, 비선택 모듈의 $QK^T$ 값을 negative infinity가 아닌 0으로 설정한다. 이렇게 하면 softmax 이후에도 비선택 모듈이 0이 아닌 가중치를 받아 soft selection이 유지된다.
+To address this, we split the data representation model $\Phi$ into $N$ independent modules $\{f_n\}_{n=1}^N$. Each module is encouraged to learn different features through **competitive learning** via multi-head dot product attention. The input itself serves as the query, module outputs serve as keys/values, and the top-$k$ modules are selected. To mitigate module collapse (where only a few modules keep getting selected), the $QK^T$ values of non-selected modules are set to zero rather than negative infinity, so these modules still receive a non-zero weight after the softmax (soft selection).
 
 ![Dataset Examples](/images/iceic2024/data.webp)
 
-<p class="caption">Camelyon17-wilds와 CheXpert 데이터셋의 환경별 예시 이미지.</p>
+<p class="caption">Example images from the Camelyon17-wilds and CheXpert datasets across different environments.</p>
 
 ---
 
@@ -57,9 +57,9 @@ IRM은 여러 environment에 걸쳐 invariant한 predictor를 찾는 목표를 �
 
 ### Colored MNIST
 
-두 training environment에서 숫자의 색은 레이블과 각각 90%, 80% 일치하지만, 숫자 모양은 75%만 일치한다. Test environment에서는 색과 레이블의 관계가 뒤집혀(10%) 색에 의존하는 모델은 크게 실패하고, 모양만 쓰는 이상적인 모델은 학습과 테스트 모두에서 75%를 유지한다(표의 Optimal).
+In the two training environments, digit color agrees with the label 90% and 80% of the time, while digit shape agrees only 75% of the time. In the test environment the color–label relation is reversed (10%), so a color-reliant model fails badly, whereas an ideal shape-only model stays at 75% in both training and test (Optimal in the table).
 
-<p class="caption">Colored MNIST 정확도(%). 굵은 글씨는 색에 의존하지 않는 이상적 기준(Optimal 75.0%)에 가장 가까운 값이다.</p>
+<p class="caption">Accuracy (%) on Colored MNIST. Bold marks the value closest to the bias-free ideal (Optimal, 75.0%).</p>
 
 | Algorithm | Val Accuracy (iid) | Test Accuracy (OOD) | # Params |
 |---|---|---|---|
@@ -68,11 +68,11 @@ IRM은 여러 environment에 걸쳐 invariant한 predictor를 찾는 목표를 �
 | **Ours (N=3, k=1)** | **74.9%** | **66.5%** | 935,553 |
 | Optimal | 75.0% | 75.0% | N/A |
 
-제안 방법(N=3, k=1)은 IRM 대비 OOD 정확도를 6.0%p 끌어올리면서(66.5% vs 60.5%), 파라미터 수는 오히려 22% 줄였다. Validation 정확도(74.9%)는 digit shape만 사용하는 이상적 모델(75.0%)에 근접하고, OOD 정확도도 세 방법 중 가장 높아 spurious feature(color)에 가장 덜 의존한다. 다만 이상적 모델의 OOD 정확도(75.0%)에는 아직 못 미친다.
+Our method (N=3, k=1) improves OOD accuracy by 6.0pp over IRM (66.5% vs 60.5%) while using 22% fewer parameters. Its validation accuracy (74.9%) is close to that of an ideal shape-only predictor (75.0%), and its OOD accuracy is the highest of the three methods, indicating the weakest reliance on the spurious color feature, though still short of the ideal predictor's 75.0%.
 
 ### Camelyon17-wilds (OOD Medical Imaging)
 
-Camelyon17-wilds는 림프절 조직 패치에서 종양 유무를 판별하는 과제다. 병원 1–3의 데이터로 학습하고 병원 4로 검증하며, 학습에 쓰지 않은 병원 5의 데이터로 테스트한다. ERM과 IRM은 ResNet-101을, 제안 방법은 ResNet-18 모듈을 사용한다.
+Camelyon17-wilds asks whether lymph-node tissue patches contain tumor. Models are trained on data from hospitals 1–3, validated on hospital 4, and tested on hospital 5, which is unseen during training. ERM and IRM use ResNet-101, while our method uses ResNet-18 modules.
 
 | Algorithm | Validation Accuracy | Test Accuracy (OOD) | # Params |
 |---|---|---|---|
@@ -81,11 +81,11 @@ Camelyon17-wilds는 림프절 조직 패치에서 종양 유무를 판별하는 
 | **Ours (N=4, k=2)** | 91.5% | **83.5%** | 45.6M |
 | Ours (N=2, k=1) | 90.4% | 74.5% | **22.8M** |
 
-N=4, k=2 구성은 OOD 정확도 83.5%로 ERM(73.3%)보다 10.2%p 높다. N=2, k=1 구성은 약 절반의 파라미터(22.8M vs 42.8M)로 74.5%를 기록한다.
+The N=4, k=2 configuration reaches 83.5% OOD accuracy, 10.2pp above ERM (73.3%). The N=2, k=1 configuration reaches 74.5% with roughly half the parameters (22.8M versus 42.8M).
 
 ### CheXpert (Subpopulation Shift)
 
-CheXpert는 흉부 X선 영상이 'No Finding'인지 분류하는 과제로, 인종(White, Black, Other)과 성별의 조합으로 environment를 나눈다. 목표는 OOD 일반화가 아니라 모든 environment 가운데 가장 낮은 정확도(worst-case accuracy)를 높이는 것이다. ERM과 IRM은 ResNet-50을, 제안 방법은 ResNet-18 모듈을 사용한다.
+CheXpert classifies chest X-rays as "No Finding" or not, with environments defined by combinations of race (White, Black, Other) and gender. The goal here is not OOD generalization but raising the lowest accuracy across environments (worst-case accuracy). ERM and IRM use ResNet-50, while our method uses ResNet-18 modules.
 
 | Algorithm | Average Accuracy | Worst-case Accuracy |
 |---|---|---|
@@ -93,11 +93,11 @@ CheXpert는 흉부 X선 영상이 'No Finding'인지 분류하는 과제로, 인
 | IRM | 89.8% | 34.4% |
 | **Ours (N=3, k=1)** | 80.3% | **59.6%** |
 
-CheXpert에서도 IRM은 ERM보다 **worst-case 정확도가 15.8%p 더 낮다**(34.4% vs 50.2%). IRM은 평균 정확도는 더 높지만 가장 취약한 demographic 그룹에서는 성능이 크게 떨어진다. 제안 방법은 평균 정확도(80.3%)가 ERM(86.9%)·IRM(89.8%)보다 낮은 대신, worst-case accuracy를 59.6%로 끌어올려 ERM 대비 +9.4%p, IRM 대비 +25.2%p 높인다. 평균 성능을 일부 내주는 대신 가장 취약한 그룹의 정확도를 방어하는 트레이드오프다.
+On CheXpert as well, IRM's worst-case accuracy is **15.8pp lower than ERM** (34.4% vs 50.2%). IRM attains higher average accuracy but much lower accuracy on the worst-off demographic group. Our method gives up average accuracy (80.3% vs. 86.9% for ERM and 89.8% for IRM) in exchange for a worst-case accuracy of 59.6%, +9.4pp over ERM and +25.2pp over IRM — trading some average accuracy to raise performance on the most vulnerable group.
 
-### Module & Winner 수에 따른 Ablation (Camelyon17)
+### Module & Winner Count Ablation (Camelyon17)
 
-<p class="caption">Module 수(N)와 winner 수(k) 조합에 따른 OOD test accuracy (%).</p>
+<p class="caption">OOD test accuracy (%) by module count (N) and winner count (k).</p>
 
 | N (Modules) | k (Winners) | Test Accuracy (OOD) |
 |:---:|:---:|:---:|
@@ -109,6 +109,6 @@ CheXpert에서도 IRM은 ERM보다 **worst-case 정확도가 15.8%p 더 낮다**
 | 5 | 1 | 74.6 |
 | 5 | 2 | 75.6 |
 
-k=1인 경우 module 수에 관계없이 73–75% 수준에서 안정적이며, baseline 대비 큰 향상을 보이지 않는다. N=4, k=2 구성이 83.5%로 가장 높다. 반면 k=2에서는 N에 따른 편차가 커서, N=3은 57.6%로 가장 낮고 N=5는 75.6%에 그친다.
+With k=1, performance stays in the 73–75% range regardless of module count, showing limited improvement over baselines. The N=4, k=2 configuration is the best at 83.5%, but k=2 is sensitive to N: N=3 drops to 57.6% (the lowest) and N=5 reaches only 75.6%.
 
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Publications"
-url: "/en/projects/"
+url: "/ko/projects/"
 summary: "Publications"
 layout: "single"
 ShowToc: false

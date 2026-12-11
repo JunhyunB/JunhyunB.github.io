@@ -24,7 +24,7 @@ cover:
   competition="https://www.kaggle.com/competitions/neurips-2023-machine-unlearning"
 >}}
 
-{{< video src="/videos/neurips2023-unlearning.mp4" poster="/videos/neurips2023-unlearning.jpg" caption="망각 데이터 없이 무작위 재초기화와 지식 보존 증류를 반복하는 Stochastic Unlearning" >}}
+{{< video src="/videos/neurips2023-unlearning.mp4" poster="/videos/neurips2023-unlearning.jpg" caption="Forget-set-free unlearning via stochastic re-initialization and noisy knowledge preservation" >}}
 
 ## Abstract
 
@@ -34,25 +34,25 @@ Recently, machine unlearning has received considerable attention, in the context
 
 ## Overview
 
-NeurIPS 2023 Machine Unlearning Challenge에 제출한 방법이다. 모델의 일부 레이어를 무작위로 초기화한 뒤, 남겨야 할 데이터(retain set)에서 원본 모델의 출력을 재현하도록 학습한다. 이 과정을 3–4회 반복하며, 최종 알고리즘은 지울 데이터(forget set)를 사용하지 않는다.
+This method was submitted to the NeurIPS 2023 Machine Unlearning Challenge. It randomly re-initializes some model layers, then trains on the retain set to reproduce the original model's outputs. The process repeats for three or four cycles. The final algorithms do not use the forget set.
 
-중간 실험에서는 forget set의 gradient를 이용한 FIM 기반 선택보다 무작위 초기화가 높은 점수를 얻었다. 대회는 512회 실행의 출력 분포를 재학습 모델의 분포와 비교했기 때문에, 실행마다 달라지는 초기화 위치도 평가에 영향을 줄 수 있었다. 또 한 번에 초기화 비율을 높이는 것보다, retain set 학습을 사이에 두고 여러 번 초기화하는 방식의 점수가 높았다.
+In intermediate experiments, random selection scored higher than FIM-based selection using forget-set gradients. The competition compared output distributions across 512 runs with those of retrained models, so varying which layers were reset could affect the evaluation. Repeating smaller resets with retain-set training between them also scored higher than increasing the reset ratio in a single cycle.
 
 ![Overall Architecture](/images/neurips2023-unlearning/overall.webp)
 
-<p class="caption">전체 아키텍처. (a) Retain set 이미지에 Gaussian noise 추가, (b) 무작위로 선택한 레이어를 재초기화(stochastic re-initialization), (c) 원본 모델과의 knowledge preserving loss 계산, (d) (a)–(c)를 $n$ cycle 반복.</p>
+<p class="caption">Overall architecture. (a) Gaussian noise added to retain set images, (b) random layers selected for stochastic re-initialization, (c) knowledge preserving loss computed between the original and unlearning models, (d) steps (a)–(c) repeated for $n$ cycles.</p>
 
 ---
 
 ## Challenge
 
-대회 과제는 비공개 얼굴 나이 추정 데이터셋(32×32 이미지 약 30,000장)으로 학습된 ResNet-18에서, 15명의 이미지로 이루어진 forget set의 영향을 지우는 것이다. 나머지 학습 데이터는 retain set이며, unlearning이 성공했다면 모델은 forget set 없이 처음부터 다시 학습한 모델(retrained model)과 구별되지 않아야 한다. 제출한 알고리즘은 서로 독립된 512회 실행을 8시간 안에 마쳐야 한다.
+The task is to remove the influence of a forget set, consisting of images of 15 subjects, from a ResNet-18 trained on a hidden face age estimation dataset (about 30,000 images at 32×32). The rest of the training data forms the retain set, and successful unlearning should make the model indistinguishable from one retrained from scratch without the forget set (the retrained model). Submissions must complete 512 independent runs within 8 hours.
 
-대회의 평가 메트릭은 단순한 정확도가 아닌 **분포 기반 unlearning quality**로, 다음과 같이 정의된다:
+The competition metric is a **distribution-based unlearning quality** measure, not simple accuracy:
 
 $$\text{Score} = \textcolor{#B84327}{F} \times \frac{\textcolor{#2A6F4E}{\mathrm{RA}_U}}{\textcolor{#2A6F4E}{\mathrm{RA}_R}} \times \frac{\textcolor{#1E4E79}{\mathrm{TA}_U}}{\textcolor{#1E4E79}{\mathrm{TA}_R}}$$
 
-$F$는 forgetting quality, $\mathrm{RA}_U / \mathrm{RA}_R$은 retain accuracy 비율(unlearned vs retrained), $\mathrm{TA}_U / \mathrm{TA}_R$은 test accuracy 비율이다. $F$는 512회 독립 실행의 출력 분포를 재학습 모델의 분포와 비교해 계산한다. 따라서 retain/test 정확도가 같아도 실행 간 출력 분포가 다르면 점수가 달라질 수 있다.
+$F$ is forgetting quality, $\mathrm{RA}_U / \mathrm{RA}_R$ is the retain accuracy ratio (unlearned vs retrained), and $\mathrm{TA}_U / \mathrm{TA}_R$ is the test accuracy ratio. $F$ compares output distributions across 512 independent runs with those of retrained models. Models with the same retain/test accuracy can therefore receive different scores if their output distributions differ.
 
 ---
 
@@ -60,27 +60,27 @@ $F$는 forgetting quality, $\mathrm{RA}_U / \mathrm{RA}_R$은 retain accuracy �
 
 ### Stochastic Re-initialization
 
-모델의 일부 레이어를 **랜덤으로 선택하여 re-initialize**한 뒤 retain set으로 fine-tune한다. Forget set의 gradient로 계산한 Fisher information matrix(FIM)의 대각 성분을 기준으로 재초기화할 파라미터를 고르는 방식이 직관적으로는 합리적이지만, 실제로는 점수가 더 낮았다. FIM 기반 선택은 매 실행마다 같은 파라미터를 고르므로 512회 실행의 출력 분포가 좁아져, retrained model의 분포와 잘 겹치지 않는 것으로 추정된다. 랜덤 선택은 이 다양성을 자연스럽게 확보한다.
+We **randomly select and re-initialize** a subset of model layers, then fine-tune on the retain set. Choosing which parameters to re-initialize from the diagonal of the Fisher information matrix (FIM), computed with forget-set gradients, is intuitively appealing, but in practice it scores lower. We conjecture that because FIM picks the same parameters in every run, the 512 runs produce too narrow an output distribution to overlap well with that of the retrained models. Random selection provides this diversity naturally.
 
-FC layer와 projection-shortcut layer는 클래스/해상도 정보를 담고 있어 re-initialization 대상에서 제외한다.
+FC layers and projection-shortcut layers are excluded from the selection pool as they encode class/resolution information.
 
 ### Knowledge Preserving Loss
 
-Retain set에 대해서는 원본 모델의 출력을 재현하도록 MSE loss로 학습한다:
+We train the model to reproduce the original model's outputs on the retain set via MSE loss:
 
 $$\mathcal{L}_{\mathrm{KP}} = \mathbb{E}\!\left[\left|\textcolor{#1E4E79}{f_O(\mathbf{I}'_R)} - \textcolor{#B84327}{f_U(\mathbf{I}'_R)}\right|^2\right]$$
 
-Cross-entropy(0.0653)나 L1 loss(0.0326)보다 MSE loss(0.0680)가 가장 높은 점수를 기록한다.
+MSE loss (0.0680) outperforms both cross-entropy (0.0653) and L1 loss (0.0326).
 
 ### Gaussian Noise Augmentation
 
-Retain set 이미지에 Gaussian noise를 추가하여 randomness를 확보하면서도 robust한 knowledge preserving 효과를 얻는다. Ablation에서는 $\sigma=0.1$이 최적($0.06532$)이며, $\sigma=0.05$($0.06333$) 및 $\sigma=0.15$($0.05907$)보다 우수하다. Vertical flip($0.02505$), random crop/cutout($0.00001$)은 점수가 급락하는 반면, Gaussian noise는 소폭의 개선을 가져온다. 최종 제출한 두 알고리즘은 $\sigma=0.01$을 사용한다.
+Adding Gaussian noise to retain set images provides randomness while achieving robust knowledge preservation. In the ablation, $\sigma=0.1$ is optimal (0.06532), outperforming both $\sigma=0.05$ (0.06333) and $\sigma=0.15$ (0.05907). Vertical flip (0.02505), random crop, and cutout (both 0.00001) cause scores to plummet, whereas Gaussian noise yields a modest improvement. Both final submitted algorithms use $\sigma=0.01$.
 
 ### Forget-Remember Cycles
 
-Re-initialization 비율을 단순히 높이면 모델이 과도하게 망각한다. 단일 cycle에서 비율을 10% → 20%로 늘리면 오히려 점수가 하락한다(0.0680 → 0.0656). 대신 **3–4 cycle로 forgetting과 remembering을 반복**하면, 총 re-initialization 비율을 점진적으로 높이면서도 retain set 성능을 유지할 수 있다. 이 cycle 구조가 **가장 큰 성능 향상**을 가져온 요소로, 점수는 단일 cycle(0.0680)에서 2 cycle(0.0844)로 크게 오르고, 3 cycle(0.0856)에서 소폭 더 오른다.
+Simply increasing the re-initialization ratio causes excessive forgetting. Raising the ratio from 10% to 20% in a single cycle actually decreases the score (0.0680 → 0.0656). Instead, **repeating 3–4 cycles** of forgetting and remembering progressively increases the effective re-initialization ratio while maintaining retain set performance. This cycle structure is the **single largest contributor** to performance improvement, with scores rising sharply from a single cycle (0.0680) to 2 cycles (0.0844) and slightly further at 3 cycles (0.0856).
 
-**알고리즘 하이퍼파라미터.** 1st 알고리즘은 3 cycles `[1, 2, 2]` epochs에 cosine learning rate scheduler(`init_lr=0.001`, `T_max=2`)를 사용한다. 2nd 알고리즘은 4 cycles `[2, 1, 1, 1]` epochs에 epoch별 학습률 `[0.0005, 0.001, 0.001, 0.001, 0.001]`을 사용한다. 두 알고리즘 모두 선택 풀에서 **6개 레이어를 복원 추출**(with replacement)한다. Gaussian noise는 평균 0, 표준편차 0.01의 분포에서 샘플링한다.
+**Algorithm hyperparameters.** The 1st algorithm uses 3 cycles of `[1, 2, 2]` epochs with a cosine learning rate scheduler (`init_lr=0.001`, `T_max=2`). The 2nd algorithm uses 4 cycles of `[2, 1, 1, 1]` epochs with per-epoch learning rates `[0.0005, 0.001, 0.001, 0.001, 0.001]`. Both algorithms select **6 layers with replacement** from the selection pool. The Gaussian noise is sampled from a distribution with zero mean and standard deviation 0.01.
 
 ---
 
@@ -88,7 +88,7 @@ Re-initialization 비율을 단순히 높이면 모델이 과도하게 망각한
 
 ### Quantitative
 
-아래 점수는 대회 public leaderboard 기준이며, Fine-tune은 주최 측이 제공한 starter code다.
+Scores are from the competition's public leaderboard; Fine-tune is the starter code provided by the organizers.
 
 | Model | Score |
 |---|---|
@@ -101,11 +101,11 @@ Re-initialization 비율을 단순히 높이면 모델이 과도하게 망각한
 
 ### Ablation Study
 
-각 구성 요소가 최종 점수에 미치는 영향을 단계별로 정리했다.
+We break down the contribution of each component sequentially.
 
-<p class="caption">핵심 구성 요소별 Ablation (중간 실험 점수).</p>
+<p class="caption">Core component ablations (interim experiment scores).</p>
 
-| 단계 | 설정 | Score |
+| Component | Setting | Score |
 |:---|:---|:---:|
 | **Re-initialization** | Fine-tune (baseline) | 0.0496 |
 | | + FIM-based Re-init | 0.0486 |
@@ -121,9 +121,9 @@ Re-initialization 비율을 단순히 높이면 모델이 과도하게 망각한
 | | Exclude FC only | 0.0926 |
 | | **Exclude FC & Projection-shortcut** | **0.0969** |
 
-FIM 기반 re-initialization(0.0486)은 fine-tune만 한 경우(0.0496)보다도 낮은 반면, 랜덤 선택(0.0617)은 점수를 크게 끌어올린다. 개별 요소 중에서는 **cycle 구조**(0.0680 → 0.0856)의 향상 폭이 가장 크고, stochastic re-initialization(0.0496 → 0.0617)과 **layer 선택 풀 제한**(0.0856 → 0.0969)이 뒤를 잇는다. 추가로, layer-wise 선택(0.0856)이 element-wise 선택(0.0575)보다 현저히 우수하다.
+FIM-based re-initialization (0.0486) scores even below fine-tuning alone (0.0496), whereas random selection (0.0617) raises the score substantially. Among individual components, the **cycle structure** (0.0680 → 0.0856) yields the largest gain, followed by stochastic re-initialization (0.0496 → 0.0617) and **selection-pool restriction** (0.0856 → 0.0969). Additionally, layer-wise selection (0.0856) significantly outperforms element-wise selection (0.0575).
 
-<p class="caption">Data Augmentation Ablation (10% Re-init, 3 ep 기준).</p>
+<p class="caption">Data augmentation ablation (10% Re-init, 3 ep).</p>
 
 | Input Data | Score |
 |:---|:---:|
@@ -136,7 +136,7 @@ FIM 기반 re-initialization(0.0486)은 fine-tune만 한 경우(0.0496)보다도
 
 ### Logit Distribution
 
-Forget set과 retain set에서의 logit 분포를 비교하면, 제안 방법이 fine-tuning보다 retrained model의 분포에 더 가깝다. 대회 데이터셋은 비공개이므로 시각화에는 MUFAC 데이터셋을 사용했다.
+Comparing logit distributions on the forget and retain sets, our method produces distributions closer to those of the retrained model than fine-tuning does. Because the challenge dataset is hidden, these visualizations use the MUFAC dataset.
 
 <div class="figure-row figure-row--grid">
 <figure>
@@ -153,7 +153,7 @@ Forget set과 retain set에서의 logit 분포를 비교하면, 제안 방법이
 </figure>
 </div>
 
-<p class="caption">Forget set의 logit 분포(MUFAC). Fine-tune은 retrained model보다 오른쪽으로 치우쳐 있는 반면, 두 제안 알고리즘은 주된 분포가 retrained model과 더 잘 겹친다.</p>
+<p class="caption">Forget-set logit distributions (MUFAC). Fine-tuning is shifted to the right of the retrained model, whereas the main mass of both our algorithms overlaps it more closely.</p>
 
 <div class="figure-row figure-row--grid">
 <figure>
@@ -170,6 +170,6 @@ Forget set과 retain set에서의 logit 분포를 비교하면, 제안 방법이
 </figure>
 </div>
 
-<p class="caption">Retain set의 logit 분포(MUFAC). Fine-tune은 retrained model보다 오른쪽으로 치우치지만, 두 알고리즘은 retrained model과 대부분 겹친다.</p>
+<p class="caption">Retain-set logit distributions (MUFAC). Fine-tuning is shifted to the right of the retrained model, while both algorithms largely overlap it.</p>
 
 ---
