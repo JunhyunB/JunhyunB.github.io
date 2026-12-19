@@ -1,0 +1,23 @@
+{{- /* Recent news & milestones — sourced from data/news.yaml, placed above Selected Publications. */ -}}
+{{- $items := site.Data.news | default slice -}}
+{{- $ko := eq site.Language.Lang "ko" -}}
+{{- if $items }}
+<section class="home-section" id="news">
+{{ partial "home/section-head.html" (dict "title" "News") }}
+<ul class="news-list">
+{{- range $items }}
+{{- $body := .text -}}
+{{- if and $ko .text_ko }}{{ $body = .text_ko }}{{ end -}}
+{{- if and .url .link_match -}}
+  {{- $href := .url | relLangURL -}}
+  {{- $linked := printf "[%s](%s)" .link_match $href -}}
+  {{- $body = replace $body .link_match $linked 1 -}}
+{{- end -}}
+<li>
+  <span class="news-date">{{ .date }}</span>
+  <span class="news-body">{{ $body | markdownify }}</span>
+</li>
+{{- end }}
+</ul>
+</section>
+{{- end }}

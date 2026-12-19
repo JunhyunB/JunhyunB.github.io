@@ -1,0 +1,31 @@
+<div class="fig-zoom">
+  <button type="button" aria-controls="{{ .uid }}-viewport"
+          data-reset="{{ if .isKo }}원래 크기{{ else }}Reset zoom{{ end }}">
+    {{- if .isKo }}확대{{ else }}Zoom in{{ end -}}
+  </button>
+  <span hidden id="{{ .uid }}-hint">{{ if .isKo }}좌우로 스크롤하세요{{ else }}Scroll horizontally{{ end }}</span>
+  <script>
+    (function () {
+      const toolbar = document.currentScript.parentElement;
+      const button = toolbar.querySelector('button');
+      const hint = toolbar.querySelector('span');
+      const label = button.textContent;
+      function setZoom(active) {
+        const viewport = document.getElementById(button.getAttribute('aria-controls'));
+        viewport.classList.toggle('is-zoomed', active);
+        viewport.scrollLeft = 0;
+        button.textContent = active ? button.dataset.reset : label;
+        hint.hidden = !active;
+        if (active) {
+          viewport.tabIndex = 0;
+          viewport.setAttribute('aria-describedby', hint.id);
+        } else {
+          viewport.removeAttribute('tabindex');
+          viewport.removeAttribute('aria-describedby');
+        }
+      }
+      button.addEventListener('click', () => setZoom(hint.hidden));
+      matchMedia('(max-width: 600px)').addEventListener('change', () => setZoom(false));
+    })();
+  </script>
+</div>

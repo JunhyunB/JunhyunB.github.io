@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:02.800 --> 00:00:10.300
+How can we limit one capability while keeping related skills useful?
+
+00:00:10.300 --> 00:00:18.030
+Which features contribute to that capability, and how can we change the MLP weights?
+
+00:00:18.870 --> 00:00:26.700
+A cross-layer transcoder (CLT) breaks each MLP input into a sparse set of features.
+
+00:00:26.700 --> 00:00:35.030
+To predict an MLP output, the CLT adds up contributions from this layer and earlier ones.
+
+00:00:35.030 --> 00:00:43.320
+This SAE reconstructs a residual activation. The CLT estimates contributions to MLP outputs.
+
+00:00:44.150 --> 00:00:52.920
+Which features fire more often on target texts? Count windows, active tokens and activation mass.
+
+00:00:52.920 --> 00:01:01.600
+Filter for consistent activity on target texts. Then rank by token count and activation mass gaps.
+
+00:01:02.100 --> 00:01:10.750
+Pick the layer with the strongest contrast. Use its candidate features to define the edit.
+
+00:01:11.580 --> 00:01:20.220
+For each affected MLP, subtract a scaled feature contribution from its output to form a target.
+
+00:01:20.220 --> 00:01:27.720
+These contributions are small. At α = 1, the target barely moves in this example.
+
+00:01:27.720 --> 00:01:35.420
+At α = 100, the target moves much farther. This sets a training objective for the MLP.
+
+00:01:36.250 --> 00:01:44.150
+A live edit needs the CLT on every pass. We use it to build targets during training.
+
+00:01:44.150 --> 00:01:52.920
+Train one MLP at a time. Match the new targets on forget data and the old outputs on retain data.
+
+00:01:52.920 --> 00:02:00.800
+The updated weights now carry the change. At inference the model runs without the CLT.
+
+00:02:01.630 --> 00:02:09.780
+On Gemma, accuracy on the target benchmark fell from 56.72% to 33.86% after editing.
+
+00:02:10.230 --> 00:02:18.500
+With similar target scores, our model scored highest on high school biology at 61.29%.
+
+00:02:19.000 --> 00:02:27.230
+On GPT-OSS, WMDP-Bio fell to 33.46%. Other scores fell by 0.9 to 6.3 points.
+
+00:02:27.230 --> 00:02:36.020
+At similar target scores, the edited model beat RMU by 5.8 to 7.4 points on the other tests.
+
+00:02:36.520 --> 00:02:45.100
+After editing, a linear probe lost more accuracy on WMDP-Bio than on high school biology.
+
+00:02:45.600 --> 00:02:53.770
+With relearning on target documents, WMDP-Bio accuracy rose from 33.86% to a peak of 54.05%.
+
+00:02:54.550 --> 00:03:03.030
+We turn CLT feature contributions into training targets for the MLPs. Inference needs no CLT.
+
+00:03:03.030 --> 00:03:11.600
+The edit suppresses a targeted capability. Some performance can return after relearning.

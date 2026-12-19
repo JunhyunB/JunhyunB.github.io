@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:02.780 --> 00:00:10.950
+What if a digit’s color and a corner patch both predict its label better than its shape?
+
+00:00:10.950 --> 00:00:18.900
+Shape agrees with 75% of the labels. At test time, both easier clues become misleading.
+
+00:00:19.380 --> 00:00:28.050
+Add the patch and PI falls from 70.2% to 15.3%. Why does a second shortcut matter so much?
+
+00:00:28.830 --> 00:00:36.330
+Moving right means relying on color. Moving up means relying on the patch.
+
+00:00:36.330 --> 00:00:44.700
+A fixed detector can keep flagging color long after the model starts using the patch.
+
+00:00:44.700 --> 00:00:52.930
+ABD builds a fresh detector at every step. It briefly trains a copy of the current model.
+
+00:00:52.930 --> 00:01:00.430
+Split the batch by what the copy gets right and what it gets wrong.
+
+00:01:00.430 --> 00:01:07.930
+The two groups have separate losses. Here the mistakes carry a larger loss.
+
+00:01:07.930 --> 00:01:16.830
+Lower temperatures put more weight on the group with the larger loss. Higher ones even the weights.
+
+00:01:16.830 --> 00:01:25.130
+Giving more weight to color-related mistakes moves the model away from the color shortcut.
+
+00:01:25.130 --> 00:01:32.830
+Build a new detector from the updated model. Now its errors can reveal the patch.
+
+00:01:32.830 --> 00:01:41.120
+The next update reduces reliance on the patch. The model moves closer to using shape alone.
+
+00:01:41.920 --> 00:01:50.030
+With PI, the error group shows almost no link between the patch and the label.
+
+00:01:50.480 --> 00:01:58.600
+ABD first splits the groups by color. Later, the patch separates the groups.
+
+00:01:59.050 --> 00:02:07.250
+With both shortcuts, ABD reached 62.3% accuracy. PI reached 15.3% on the same test.
+
+00:02:07.700 --> 00:02:15.770
+Negation became less common among the errors. High word overlap became more common.
+
+00:02:16.220 --> 00:02:24.470
+ABD reached 71.1% in the worst CivilComments group and 81.1% on the Camelyon17 test.
+
+00:02:24.920 --> 00:02:33.230
+In these MetaShift examples, the highlighted region shifts from background to object.
+
+00:02:33.680 --> 00:02:41.800
+Noisy labels can mislead the detector. With 25% noise, ABD scored 58% and ERM 73%.
+
+00:02:42.550 --> 00:02:50.330
+A fresh detector can reveal a new shortcut. Its errors are imperfect clues to bias.

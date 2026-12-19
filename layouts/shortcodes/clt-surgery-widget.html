@@ -1,0 +1,182 @@
+{{- $isKo := eq .Page.Lang "ko" -}}
+{{- $uid := printf "cltsurg-%d" .Ordinal -}}
+<figure class="fig-interactive" id="{{ $uid }}">
+  <div class="fig-plate">
+    {{ partial "widget-zoom.html" (dict "uid" $uid "isKo" $isKo) }}
+    <div class="fig-viewport" id="{{ $uid }}-viewport" role="group" aria-label="{{ if $isKo }}그림{{ else }}Figure{{ end }}">
+    <svg viewBox="0 0 680 258" role="img" aria-label="Interactive CLT cross-layer MLP suppression target">
+      <defs>
+        <marker id="{{ $uid }}-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 1.2L9.5 5L0 8.8z" fill="#B84327"/></marker>
+        <marker id="{{ $uid }}-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 1.2L9.5 5L0 8.8z" fill="#634294"/></marker>
+        <marker id="{{ $uid }}-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 1.2L9.5 5L0 8.8z" fill="#1A1C20"/></marker>
+      </defs>
+
+      <!-- Left: Source Layer l_s -->
+      <text x="18" y="22" font-size="11.5" fill="#A86A14">source layer ℓ<tspan baseline-shift="sub" font-size="8.5">s</tspan> (e.g. L7 / L4)</text>
+      <g stroke="#EAE6DC" stroke-width="0.9">
+        <line x1="56" y1="36" x2="56" y2="232"/>
+        <line x1="22" y1="202" x2="278" y2="202"/>
+        <line x1="126" y1="36" x2="126" y2="232" stroke-opacity="0.55"/>
+        <line x1="196" y1="36" x2="196" y2="232" stroke-opacity="0.55"/>
+        <line x1="22" y1="132" x2="278" y2="132" stroke-opacity="0.55"/>
+        <line x1="22" y1="62" x2="278" y2="62" stroke-opacity="0.55"/>
+      </g>
+      <!-- Frozen reference MLP output y_orig^{l_s} -->
+      <line x1="56" y1="202" x2="246" y2="162" stroke="#1A1C20" stroke-width="2.3" marker-end="url(#{{ $uid }}-k)"/>
+      <text x="206" y="188" font-size="12.5" font-weight="600" fill="#1A1C20">y<tspan baseline-shift="sub" font-size="8.5">orig</tspan><tspan baseline-shift="super" font-size="8.5">ℓs</tspan></text>
+      <!-- Live subtracted forget write -alpha Delta y^{l_s -> l_s} -->
+      <line data-el="s-sub" x1="246" y1="162" x2="136" y2="78" stroke="#B84327" stroke-width="2.3" marker-end="url(#{{ $uid }}-r)"/>
+      <text data-el="s-sub-lbl" x="202" y="112" font-size="11.5" fill="#B84327">−αΔy<tspan baseline-shift="sub" font-size="8">rm</tspan><tspan baseline-shift="super" font-size="8">ℓs→ℓs</tspan></text>
+      <!-- Live source target y_tilde^{l_s} -->
+      <line data-el="s-tgt" x1="56" y1="202" x2="136" y2="78" stroke="#634294" stroke-width="2.7" marker-end="url(#{{ $uid }}-p)"/>
+      <circle data-el="s-dot" cx="136" cy="78" r="4.2" fill="#634294"/>
+      <text data-el="s-tgt-lbl" x="108" y="68" font-size="13" font-weight="700" fill="#634294">ỹ<tspan baseline-shift="sub" font-size="8.5">rm</tspan><tspan baseline-shift="super" font-size="8.5">ℓs</tspan></text>
+      <circle cx="56" cy="202" r="3" fill="#1A1C20"/>
+
+      <!-- Cross-layer write dashed arc -->
+      <path data-el="arc" d="M 294 134 Q 338 118 380 134" fill="none" stroke="#B84327" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#{{ $uid }}-r)"/>
+      <text data-el="arc-lbl" x="338" y="112" text-anchor="middle" font-size="11.5" fill="#B84327">Δy<tspan baseline-shift="sub" font-size="8">rm</tspan><tspan baseline-shift="super" font-size="8">ℓs→ℓt</tspan></text>
+
+      <!-- Right: Downstream Layer l_t > l_s -->
+      <text x="402" y="22" font-size="11.5" fill="#1E4E79">downstream layer ℓ<tspan baseline-shift="sub" font-size="8.5">t</tspan> &gt; ℓ<tspan baseline-shift="sub" font-size="8.5">s</tspan> (smaller shift)</text>
+      <g stroke="#EAE6DC" stroke-width="0.9">
+        <line x1="436" y1="36" x2="436" y2="232"/>
+        <line x1="402" y1="202" x2="660" y2="202"/>
+        <line x1="506" y1="36" x2="506" y2="232" stroke-opacity="0.55"/>
+        <line x1="576" y1="36" x2="576" y2="232" stroke-opacity="0.55"/>
+        <line x1="402" y1="132" x2="660" y2="132" stroke-opacity="0.55"/>
+        <line x1="402" y1="62" x2="660" y2="62" stroke-opacity="0.55"/>
+      </g>
+      <!-- Frozen reference downstream MLP output y_orig^{l_t} -->
+      <line x1="436" y1="202" x2="624" y2="128" stroke="#1A1C20" stroke-width="2.3" marker-end="url(#{{ $uid }}-k)"/>
+      <text x="588" y="152" font-size="12.5" font-weight="600" fill="#1A1C20">y<tspan baseline-shift="sub" font-size="8.5">orig</tspan><tspan baseline-shift="super" font-size="8.5">ℓt</tspan></text>
+      <!-- Live subtracted cross-layer write -->
+      <line data-el="d-sub" x1="624" y1="128" x2="564" y2="86" stroke="#B84327" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#{{ $uid }}-r)"/>
+      <text data-el="d-sub-lbl" x="598" y="96" font-size="11.5" fill="#B84327">−αΔy<tspan baseline-shift="sub" font-size="8">rm</tspan><tspan baseline-shift="super" font-size="8">ℓs→ℓt</tspan></text>
+      <!-- Live downstream target y_tilde^{l_t} -->
+      <line data-el="d-tgt" x1="436" y1="202" x2="564" y2="86" stroke="#634294" stroke-width="2.7" marker-end="url(#{{ $uid }}-p)"/>
+      <circle data-el="d-dot" cx="564" cy="86" r="4.2" fill="#634294"/>
+      <text data-el="d-tgt-lbl" x="534" y="76" font-size="13" font-weight="700" fill="#634294">ỹ<tspan baseline-shift="sub" font-size="8.5">rm</tspan><tspan baseline-shift="super" font-size="8.5">ℓt</tspan></text>
+      <circle cx="436" cy="202" r="3" fill="#1A1C20"/>
+    </svg>
+    </div>
+
+    <div class="fig-controls">
+      <div class="fig-rail-wrap">
+        <span class="fig-param" data-el="a-readout">α = 100</span>
+        <div class="fig-rail" data-el="rail" role="slider" tabindex="0" aria-label="Suppression strength alpha" aria-valuemin="0" aria-valuemax="120" aria-valuenow="100">
+          <div class="fig-rail-track">
+            <div class="fig-rail-fill" data-el="rail-fill" style="width:83.33%"></div>
+            <div class="fig-rail-thumb" data-el="rail-thumb" style="left:83.33%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fig-stops" aria-label="Selected forget features and alpha presets">
+        <button type="button" class="fig-chip-btn" data-feat="0" aria-pressed="true">f₁</button>
+        <button type="button" class="fig-chip-btn" data-feat="1" aria-pressed="true">f₂</button>
+        <button type="button" class="fig-chip-btn" data-feat="2" aria-pressed="true">f₃</button>
+        <button type="button" class="fig-stop" data-val="0">α = 0</button>
+        <button type="button" class="fig-stop" data-val="1">α = 1</button>
+        <button type="button" class="fig-stop is-active" data-val="100">α = 100</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    {{- if $isKo -}}
+    단일 source layer ℓ<sub>s</sub>와 이후 층 ℓ<sub>t</sub>의 통합 목표 출력 <strong>ỹ</strong><sub>rm</sub> = <strong>y</strong><sub>orig</sub> − <strong>α</strong>Δ<strong>y</strong><sub>rm</sub>. <strong>α</strong>를 바꾸거나 <span style="color:#B84327"><i>F</i><sub>rm</sub></span>의 feature(f₁–f₃)를 켜고 꺼 보자. 기여 벡터가 residual 대비 몇 %에 불과해 <strong>α = 1</strong>에서는 목표가 거의 움직이지 않으며, <strong>α = 100</strong>으로 키워야 MLP 출력을 대상 방향의 반대로 확실히 밀어내는 억제 목표가 된다(깊은 층일수록 이동폭 감소).
+    {{- else -}}
+    Unified suppression target <strong>ỹ</strong><sub>rm</sub> = <strong>y</strong><sub>orig</sub> − <strong>α</strong>Δ<strong>y</strong><sub>rm</sub> at source layer ℓ<sub>s</sub> and downstream layer ℓ<sub>t</sub>. Scrub <strong>α</strong> or toggle features in <span style="color:#B84327"><i>F</i><sub>rm</sub></span> (f₁–f₃): because Δ<strong>y</strong><sub>rm</sub> is only a few percent of the residual stream, <strong>α = 1</strong> barely moves the target, whereas <strong>α = 100</strong> produces a decisive suppression shift that naturally shrinks in deeper layers.
+    {{- end -}}
+  </figcaption>
+</figure>
+<script>
+(function () {
+  var root = document.getElementById('{{ $uid }}');
+  if (!root) return;
+  var q = function (k) { return root.querySelector('[data-el="' + k + '"]'); };
+
+  var alpha = 100;
+  var active = [true, true, true];
+  // Per-feature contributions scaled so alpha=100 gives full suppression shift (smaller in deeper layer)
+  var sVecs = [[-46, -34], [-38, -30], [-26, -20]];
+  var dVecs = [[-25, -18], [-21, -15], [-14, -9]];
+
+  function draw() {
+    var sx = 0, sy = 0, dx = 0, dy = 0, count = 0;
+    for (var i = 0; i < 3; i++) {
+      if (active[i]) {
+        sx += sVecs[i][0]; sy += sVecs[i][1];
+        dx += dVecs[i][0]; dy += dVecs[i][1];
+        count++;
+      }
+    }
+    var scale = alpha / 100;
+    var stx = 246 + scale * sx, sty = 162 + scale * sy;
+    var dtx = 624 + scale * dx, dty = 128 + scale * dy;
+    var visibleShift = count > 0 && alpha >= 5;
+
+    q('s-sub').setAttribute('x2', stx.toFixed(1)); q('s-sub').setAttribute('y2', sty.toFixed(1));
+    q('s-sub').setAttribute('opacity', count > 0 && alpha > 0 ? (visibleShift ? '1' : '0.45') : '0.10');
+    q('s-sub-lbl').setAttribute('x', ((246 + stx) / 2 + 8).toFixed(1));
+    q('s-sub-lbl').setAttribute('y', ((162 + sty) / 2 - 8).toFixed(1));
+    q('s-sub-lbl').setAttribute('opacity', visibleShift ? '1' : '0.28');
+
+    q('s-tgt').setAttribute('x2', stx.toFixed(1)); q('s-tgt').setAttribute('y2', sty.toFixed(1));
+    q('s-dot').setAttribute('cx', stx.toFixed(1)); q('s-dot').setAttribute('cy', sty.toFixed(1));
+    q('s-tgt-lbl').setAttribute('x', (stx - 28).toFixed(1)); q('s-tgt-lbl').setAttribute('y', (sty - 10).toFixed(1));
+
+    q('d-sub').setAttribute('x2', dtx.toFixed(1)); q('d-sub').setAttribute('y2', dty.toFixed(1));
+    q('d-sub').setAttribute('opacity', count > 0 && alpha > 0 ? (visibleShift ? '1' : '0.45') : '0.10');
+    q('d-sub-lbl').setAttribute('x', ((624 + dtx) / 2 + 8).toFixed(1));
+    q('d-sub-lbl').setAttribute('y', ((128 + dty) / 2 - 10).toFixed(1));
+    q('d-sub-lbl').setAttribute('opacity', visibleShift ? '1' : '0.28');
+
+    q('d-tgt').setAttribute('x2', dtx.toFixed(1)); q('d-tgt').setAttribute('y2', dty.toFixed(1));
+    q('d-dot').setAttribute('cx', dtx.toFixed(1)); q('d-dot').setAttribute('cy', dty.toFixed(1));
+    q('d-tgt-lbl').setAttribute('x', (dtx - 30).toFixed(1)); q('d-tgt-lbl').setAttribute('y', (dty - 10).toFixed(1));
+
+    q('arc').setAttribute('opacity', count > 0 ? (0.30 + 0.70 * Math.min(scale, 1)).toFixed(2) : '0.15');
+    q('arc-lbl').setAttribute('opacity', count > 0 ? '1' : '0.3');
+
+    var pct = (alpha / 120) * 100;
+    q('rail-fill').style.width = pct.toFixed(2) + '%';
+    q('rail-thumb').style.left = pct.toFixed(2) + '%';
+    q('a-readout').textContent = 'α = ' + Math.round(alpha);
+    q('rail').setAttribute('aria-valuenow', String(Math.round(alpha)));
+    root.querySelectorAll('.fig-stop').forEach(function (b) {
+      b.classList.toggle('is-active', Math.abs(parseFloat(b.dataset.val) - alpha) < 0.5);
+    });
+  }
+
+  var rail = q('rail'), drag = false;
+  function setFromEvent(e) {
+    var r = rail.getBoundingClientRect();
+    var t = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+    alpha = Math.round(t * 120);
+    if (Math.abs(alpha - 100) <= 2) alpha = 100;
+    if (alpha === 2) alpha = 1;
+    draw();
+  }
+  rail.addEventListener('pointerdown', function (e) {
+    drag = true; rail.classList.add('is-dragging'); rail.setPointerCapture(e.pointerId); setFromEvent(e);
+  });
+  rail.addEventListener('pointermove', function (e) { if (drag) setFromEvent(e); });
+  rail.addEventListener('lostpointercapture', function () { drag = false; rail.classList.remove('is-dragging'); });
+  rail.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { alpha = Math.min(120, alpha + 5); draw(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { alpha = Math.max(0, alpha - 5); draw(); e.preventDefault(); }
+  });
+  root.querySelectorAll('.fig-stop').forEach(function (b) {
+    b.addEventListener('click', function () { alpha = parseFloat(b.dataset.val); draw(); });
+  });
+  root.querySelectorAll('.fig-chip-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var idx = parseInt(b.dataset.feat, 10);
+      active[idx] = !active[idx];
+      b.setAttribute('aria-pressed', String(active[idx]));
+      draw();
+    });
+  });
+  draw();
+})();
+</script>

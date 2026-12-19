@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:03.200 --> 00:00:10.680
+Can we soften Van Gogh’s brushwork while keeping the subject recognizable?
+
+00:00:10.680 --> 00:00:18.370
+These images come from scaling 20 heads. What if we could edit just part of a head?
+
+00:00:19.200 --> 00:00:27.100
+Cross-attention connects words to image regions. The QK weights change at each step.
+
+00:00:27.100 --> 00:00:34.600
+The OV matrix maps text features to the signal added to the image.
+
+00:00:34.600 --> 00:00:41.970
+In Stable Diffusion v2.1, each of 195 heads has its own fixed OV matrix.
+
+00:00:42.800 --> 00:00:50.300
+SVD pairs each direction uᵢ in text space with a direction vᵢ in the output.
+
+00:00:50.300 --> 00:00:58.600
+A circle becomes an ellipse. The singular value σᵢ sets the stretch along each output axis.
+
+00:00:58.600 --> 00:01:06.430
+Each pair contributes to the output. Which ones respond to a particular style?
+
+00:01:06.430 --> 00:01:14.070
+Add Van Gogh to the mountain prompt. How does the average text embedding change?
+
+00:01:14.070 --> 00:01:21.570
+Project that change onto uᵢ and scale by σᵢ to measure the response along vᵢ.
+
+00:01:21.570 --> 00:01:29.070
+Here, just a few components respond strongly to the extra words in the prompt.
+
+00:01:29.070 --> 00:01:36.900
+The largest singular value need not give the strongest response to a style.
+
+00:01:36.900 --> 00:01:44.270
+Several styles can share one head. Editing the whole head can affect them all.
+
+00:01:44.770 --> 00:01:52.920
+In this head, Van Gogh, Monet and Picasso have different peaks in the spectrum.
+
+00:01:53.420 --> 00:02:00.780
+Rank the components across all 195 heads. Keep the top k% for this concept.
+
+00:02:01.620 --> 00:02:09.120
+At α = 0, the selected components stop contributing to the output.
+
+00:02:09.120 --> 00:02:16.530
+At α = 2, their contribution doubles. The other terms keep their original weights.
+
+00:02:17.370 --> 00:02:25.500
+Editing 10% of components preserves more detail here than editing 10% of heads.
+
+00:02:25.950 --> 00:02:34.500
+Above, the brushwork fades. Below, it remains when we keep only the selected components.
+
+00:02:34.950 --> 00:02:43.430
+Van Gogh and Monet share some components. Their sets have a Jaccard similarity of 0.42.
+
+00:02:43.880 --> 00:02:52.500
+On SD v1.4, P4D attack success fell from 69.76% to 18.54%. Larger edits can hurt quality.
+
+00:02:53.280 --> 00:03:01.800
+Styles rely on partly overlapping components. We can adjust their strength without retraining.

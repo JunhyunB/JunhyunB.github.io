@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:02.800 --> 00:00:11.370
+Tissue slides vary across hospitals. Will a model trained at three hospitals work at a fifth?
+
+00:00:11.370 --> 00:00:19.770
+On the held-out hospital, IRM scored 72.9% and ERM scored 73.3%. What might IRM miss?
+
+00:00:20.600 --> 00:00:29.230
+IRM looks for a representation where the same classifier works optimally in every environment.
+
+00:00:29.230 --> 00:00:37.670
+Several cues could work across hospitals. What if a single network learns just one of them?
+
+00:00:37.670 --> 00:00:45.570
+If that cue weakens at a new hospital, the model may have little else to use.
+
+00:00:45.570 --> 00:00:53.930
+Modular IRM gives several networks a chance to learn different features for the same task.
+
+00:00:53.930 --> 00:01:02.570
+Each input asks a question. A dot product scores how well each module’s key matches the query.
+
+00:01:02.570 --> 00:01:10.730
+The two best matches depend on the input. Different examples can favor different modules.
+
+00:01:11.570 --> 00:01:19.800
+Hard selection gives unselected modules zero weight. Here the top two get 0.65 and 0.35.
+
+00:01:19.800 --> 00:01:27.500
+The representation combines module outputs. Only two contribute to this example.
+
+00:01:27.500 --> 00:01:35.600
+A module with zero weight gets no update here. Repeated losses can leave it untrained.
+
+00:01:35.600 --> 00:01:43.900
+Soft selection sets the lower scores to zero before softmax, giving them positive weight.
+
+00:01:43.900 --> 00:01:52.070
+Now all four modules can update their outputs, even when only two had the highest scores.
+
+00:01:52.900 --> 00:02:01.300
+On Camelyon17, four modules with two selected reached 83.5% at the unseen hospital.
+
+00:02:01.300 --> 00:02:09.630
+With three modules that score fell to 57.6%. Backbones also differed across methods.
+
+00:02:10.130 --> 00:02:19.730
+In CheXpert, we compare six demographic groups. How well does the model serve the lowest-scoring one?
+
+00:02:19.730 --> 00:02:27.920
+Worst-group accuracy rose to 59.6%, while average accuracy fell to 80.3%.
+
+00:02:28.420 --> 00:02:37.150
+On Colored MNIST, three modules reached 66.5%, six points above IRM with fewer parameters.
+
+00:02:37.980 --> 00:02:46.280
+Input-dependent selection can encourage variety. Soft weights keep more modules learning.
+
+00:02:46.280 --> 00:02:53.770
+The results depend on the module count. On CheXpert, the average score fell.

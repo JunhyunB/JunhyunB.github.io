@@ -1,0 +1,4 @@
+<details class="paper-abstract" id="abstract">
+  <summary>{{ if eq .Page.Lang "ko" }}논문 초록 (영문){{ else }}Paper abstract{{ end }}</summary>
+  <div lang="en">{{ .Page.RenderString (dict "display" "block") (trim .Inner " \n") }}</div>
+</details>

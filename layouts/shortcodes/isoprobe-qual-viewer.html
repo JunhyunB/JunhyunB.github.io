@@ -1,0 +1,85 @@
+{{- $isKo := eq .Page.Lang "ko" -}}
+{{- $uid := printf "isoqual-%d" .Ordinal -}}
+<figure class="fig-interactive" id="{{ $uid }}">
+  <div class="fig-plate">
+    <div class="fig-controls" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:0.85rem;padding-bottom:0.65rem;border-bottom:1px solid rgba(26,28,32,0.07);">
+      <div class="fig-stops" role="tablist" aria-label="{{ if $isKo }}정성 결과 비교 뷰어{{ else }}Qualitative intervention viewer{{ end }}">
+        <button type="button" class="fig-chip-btn" role="tab" data-tab="fig4" aria-pressed="true">{{ if $isKo }}공유 헤드 억제 (Fig. 4){{ else }}Shared-Head Suppression (Fig. 4){{ end }}</button>
+        <button type="button" class="fig-chip-btn" role="tab" data-tab="residual" aria-pressed="false">{{ if $isKo }}잔차 보존 제어 (Appendix){{ else }}Residual-Preserving Control{{ end }}</button>
+        <button type="button" class="fig-chip-btn" role="tab" data-tab="fig5b" aria-pressed="false">{{ if $isKo }}개념 교차 패칭 (Fig. 5b){{ else }}Cross-Concept Patching (Fig. 5b){{ end }}</button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Figure 4 (Transcoder substitution) -->
+    <div data-pane="fig4">
+      <div class="qual-grid">
+        <figure>
+          <img src="/images/iclr2027/fig4a-baseline.webp" width="512" height="512" loading="lazy" decoding="async" alt="{{ if $isKo }}왼쪽에 빨간 사과, 오른쪽에 초록 배가 놓인 기준 이미지{{ else }}Baseline generation: red apple on the left and green pear on the right.{{ end }}">
+          <figcaption>{{ if $isKo }}기준 생성 (Baseline){{ else }}Baseline{{ end }}</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/iclr2027/fig4b-zero-apple.webp" width="512" height="512" loading="lazy" decoding="async" alt="{{ if $isKo }}사과 성분 125개를 억제한 결과 빨간 과일이 배 형태로 변하고 오른쪽 배는 유지됨{{ else }}Suppressing 125 apple entries gives the red fruit a pear-like contour while preserving the green pear.{{ end }}">
+          <figcaption style="color:#B84327;">{{ if $isKo }}사과 성분 억제 (125개){{ else }}Suppress apple (125 entries){{ end }}</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/iclr2027/fig4c-zero-pear.webp" width="512" height="512" loading="lazy" decoding="async" alt="{{ if $isKo }}배 성분 120개를 억제한 결과 초록 과일이 사과 형태로 변하고 왼쪽 사과는 유지됨{{ else }}Suppressing 120 pear entries rounds the green fruit like an apple while preserving the red apple.{{ end }}">
+          <figcaption style="color:#2A6F4E;">{{ if $isKo }}배 성분 억제 (120개){{ else }}Suppress pear (120 entries){{ end }}</figcaption>
+        </figure>
+      </div>
+      <div class="fig-readout-row" style="margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid rgba(26,28,32,0.07);justify-content:center;">
+        <span>{{ if $isKo }}Stable Diffusion v2.1 · 상위 10개 공유 OV 헤드 · 트랜스코더 치환 기반 억제{{ else }}Stable Diffusion v2.1 · Top-10 shared OV heads · transcoder substitution{{ end }}</span>
+      </div>
+    </div>
+
+    <!-- Tab 2: Appendix Residual-Preserving Control -->
+    <div data-pane="residual" style="display:none;">
+      <div class="qual-grid">
+        <figure>
+          <img src="/images/iclr2027/ctrl-baseline.webp" width="512" height="512" loading="lazy" decoding="async" alt="{{ if $isKo }}원본 어텐션 출력을 유지한 SD v2.1 기준 이미지{{ else }}Unmodified Stable Diffusion v2.1 baseline for the residual-preserving control.{{ end }}">
+          <figcaption>{{ if $isKo }}SD 기준 출력{{ else }}SD baseline{{ end }}</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/iclr2027/ctrl-suppress-apple.webp" width="512" height="512" loading="lazy" decoding="async" alt="{{ if $isKo }}원본 OV 출력을 유지한 채 사과 성분만 차감한 결과{{ else }}Subtracting only selected apple entries from the exact attention output.{{ end }}">
+          <figcaption style="color:#B84327;">{{ if $isKo }}사과 성분 차감{{ else }}Suppress apple{{ end }}</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/iclr2027/ctrl-suppress-pear.webp" width="512" height="512" loading="lazy" decoding="async" alt="{{ if $isKo }}원본 OV 출력을 유지한 채 배 성분만 차감한 결과{{ else }}Subtracting only selected pear entries from the exact attention output.{{ end }}">
+          <figcaption style="color:#2A6F4E;">{{ if $isKo }}배 성분 차감{{ else }}Suppress pear{{ end }}</figcaption>
+        </figure>
+      </div>
+      <div class="fig-readout-row" style="margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid rgba(26,28,32,0.07);justify-content:center;">
+        <span>{{ if $isKo }}원본 $x\mathbf{W}_{\mathrm{OV}}$ 보존 제어 · 20개 객체 쌍 CLIP 마진: 기준 <strong>0.0610</strong> · 대상 억제 <strong style="color:#B84327">0.0282</strong> · 비대상 억제 <strong style="color:#2A6F4E">0.0583</strong>{{ else }}Exact $x\mathbf{W}_{\mathrm{OV}}$ preserved · 20-pair CLIP margin: Baseline <strong>0.0610</strong> · Target <strong style="color:#B84327">0.0282</strong> · Non-target <strong style="color:#2A6F4E">0.0583</strong>{{ end }}</span>
+      </div>
+    </div>
+
+    <!-- Tab 3: Figure 5b Cross-Concept Patching -->
+    <div data-pane="fig5b" style="display:none;">
+      <img src="/images/iclr2027/fig5b-patching.webp" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border-radius:8px;margin:0;" alt="{{ if $isKo }}원본 강아지, 100개 성분 교체 후 혼합 형태, 500개 성분 교체 후 고양이로 전환된 결과{{ else }}Original dog image, hybrid after replacing 100 entries, and cat after replacing 500 entries across 195 heads.{{ end }}">
+      <div class="fig-readout-row" style="margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid rgba(26,28,32,0.07);justify-content:center;">
+        <span>{{ if $isKo }}전체 195개 헤드 기준 dog → cat 성분 교체 (0 / 100 / 500개) · <span style="color:#B84327">배경 문맥(땅 → 담요) 동반 변화 관찰</span>{{ else }}Cross-concept patching across all 195 heads (0 / 100 / 500 entries) · <span style="color:#B84327">co-occurring context shift (ground → blanket)</span>{{ end }}</span>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    {{- if $isKo -}}
+    <strong>정성 개입 비교 뷰어.</strong> 탭을 전환해 트랜스코더 치환 기반 공유 헤드 억제(Fig. 4), 복원 오차를 배제한 잔차 보존 대조 실험(Appendix), 그리고 195개 헤드 전반의 개념 교차 패칭(Fig. 5b) 결과를 비교할 수 있다. 이미지를 클릭하면 확대된다.
+    {{- else -}}
+    <strong>Interactive qualitative comparison viewer.</strong> Switch between shared-head suppression under transcoder substitution (Figure 4), the residual-preserving control retaining exact attention outputs (Appendix), and cross-concept patching across all 195 heads (Figure 5b). Click any figure to enlarge.
+    {{- end -}}
+  </figcaption>
+</figure>
+<script>
+(function () {
+  var root = document.getElementById('{{ $uid }}');
+  if (!root) return;
+  var tabs = root.querySelectorAll('[data-tab]');
+  var panes = root.querySelectorAll('[data-pane]');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.dataset.tab;
+      tabs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === target ? 'true' : 'false'); });
+      panes.forEach(function (p) { p.style.display = p.dataset.pane === target ? '' : 'none'; });
+    });
+  });
+})();
+</script>

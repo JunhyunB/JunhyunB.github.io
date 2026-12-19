@@ -1,0 +1,31 @@
+{{- define "main" }}
+
+{{- /* Keep pre-migration /en/ bookmarks, including Hugo's generated taxonomy pages. */ -}}
+{{- if eq .Lang "en" }}
+    {{- range site.Pages }}
+        {{- $path := path.Join "en" (strings.TrimPrefix site.Home.RelPermalink .RelPermalink) "index.html" }}
+        {{- (resources.FromString $path (partial "legacy-en-redirect.html" .)).Publish }}
+    {{- end }}
+{{- end }}
+
+{{- if site.Params.profileMode.enabled }}
+{{- partial "index_profile.html" . }}
+{{- end }}
+
+<div class="home-content">
+{{- with .Content }}
+<div class="post-content home-intro" lang="en">
+{{- if not ($.Param "disableAnchoredHeadings") }}
+{{- partial "anchored_headings.html" . -}}
+{{- else }}{{ . }}{{ end }}
+</div>
+{{- end }}
+{{ partial "home/news.html" . }}
+{{ partial "home/publications.html" . }}
+{{ partial "home/experience.html" . }}
+{{ partial "home/education.html" . }}
+{{ partial "home/awards.html" . }}
+{{ partial "home/posts.html" . }}
+</div>
+
+{{- end }}{{- /* end main */ -}}

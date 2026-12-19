@@ -1,0 +1,47 @@
+{{- /*
+  Self-hosted explainer video (mp4 in static/videos/).
+  {{< video src="/videos/x.mp4" poster="/videos/x.jpg" title="..." caption="..." >}}
+  src is required. poster, title (accessible name) and caption (markdown) are optional.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- if not $src }}{{ errorf "video shortcode: missing src in %s" .Position }}{{ end -}}
+{{- $caption := .Get "caption" -}}
+{{- $title := .Get "title" | default (.Page.Title) -}}
+{{- $ko := eq .Page.Lang "ko" -}}
+{{- $cues := printf "%s.%s.vtt" (strings.TrimSuffix ".mp4" $src) .Page.Lang -}}
+<figure class="paper-video">
+<div class="paper-video-stage">
+<video controls playsinline preload="metadata"{{ with .Get "poster" }} poster="{{ . | relURL }}"{{ end }} aria-label="{{ $title }}">
+<source src="{{ $src | relURL }}" type="video/mp4">
+{{- if fileExists (printf "static/%s" (strings.TrimPrefix "/" $cues)) }}
+<track kind="subtitles" src="{{ $cues | relURL }}" srclang="{{ .Page.Lang }}" label="{{ .Page.Language.LanguageName }}">
+{{- end }}
+<a href="{{ $src | relURL }}">{{ $title }} (mp4)</a>
+</video>
+<button type="button" class="paper-video-play" aria-label="{{ if $ko }}영상 재생{{ else }}Play{{ end }} · {{ $title }}" hidden>
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4.5 20,12 7,19.5"/></svg>
+</button>
+</div>
+{{- with $caption }}
+<figcaption>{{ . | markdownify }}</figcaption>
+{{- end }}
+</figure>
+{{- if eq .Page.Section "projects" }}
+<nav class="paper-sections" aria-label="{{ if $ko }}논문 목차{{ else }}Paper sections{{ end }}">
+  {{- if eq (.Get "nav") "project" }}
+  <a href="#abstract">{{ if $ko }}초록{{ else }}Abstract{{ end }}</a>
+  <a href="#motivation">{{ if $ko }}핵심 원리{{ else }}Principles{{ end }}</a>
+  <a href="#method">{{ if $ko }}방법론{{ else }}Method{{ end }}</a>
+  <a href="#quantitative">{{ if $ko }}정량 결과{{ else }}Quantitative{{ end }}</a>
+  <a href="#qualitative">{{ if $ko }}정성 결과{{ else }}Qualitative{{ end }}</a>
+  {{- else }}
+  {{- if .Get "presentation" }}
+  <a href="#presentation">{{ if $ko }}발표{{ else }}Presentation{{ end }}</a>
+  {{- end }}
+  <a href="#overview">{{ if $ko }}개요{{ else }}Overview{{ end }}</a>
+  <a href="#method">{{ if $ko }}방법{{ else }}Method{{ end }}</a>
+  <a href="#results">{{ if $ko }}결과{{ else }}Results{{ end }}</a>
+  <a href="#abstract">{{ if $ko }}초록{{ else }}Abstract{{ end }}</a>
+  {{- end }}
+</nav>
+{{- end }}

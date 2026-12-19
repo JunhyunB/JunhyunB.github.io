@@ -1,0 +1,29 @@
+# Homepage news items — rendered between the intro and Selected Publications.
+# Keep entries concise and formal, using full official paper titles.
+# Relative links are resolved per language in layouts/partials/home/news.html.
+
+- date: Dec 2026
+  text: "\"Sparse Decomposition of Cross-Attention OV Circuits via Isotropic Probing\" has been accepted to **ICLR 2027**."
+  text_ko: "\"Sparse Decomposition of Cross-Attention OV Circuits via Isotropic Probing\" 논문이 **ICLR 2027**에 채택되었습니다."
+  link_match: "\"Sparse Decomposition of Cross-Attention OV Circuits via Isotropic Probing\""
+  url: /projects/iclr2027-isoprobe/
+
+- date: Nov 2026
+  text: "\"Surgical MLP Editing for Unlearning with Cross-Layer Transcoders\" has been accepted to **EACL 2027**."
+  text_ko: "\"Surgical MLP Editing for Unlearning with Cross-Layer Transcoders\" 논문이 **EACL 2027**에 채택되었습니다."
+  link_match: "\"Surgical MLP Editing for Unlearning with Cross-Layer Transcoders\""
+  url: /projects/eacl2027-surgical-mlp-editing/
+
+- date: Sep 2026
+  text: "Appointed Postdoctoral Researcher in the Department of Artificial Intelligence, Kyungpook National University."
+  text_ko: "경북대학교 인공지능학과 박사후연구원으로 연구를 시작했습니다."
+
+- date: Aug 2026
+  text: "Received the Ph.D. in Artificial Intelligence from Kyungpook National University."
+  text_ko: "경북대학교에서 인공지능학 박사 학위를 취득했습니다."
+
+- date: Jan 2026
+  text: "Presented \"Mechanistic Dissection of Cross-Attention Subspaces in Text-to-Image Diffusion Models\" at **AAAI 2026**."
+  text_ko: "\"Mechanistic Dissection of Cross-Attention Subspaces in Text-to-Image Diffusion Models\" 논문을 **AAAI 2026**에서 발표했습니다."
+  link_match: "\"Mechanistic Dissection of Cross-Attention Subspaces in Text-to-Image Diffusion Models\""
+  url: /projects/aaai2026-ov-circuits/

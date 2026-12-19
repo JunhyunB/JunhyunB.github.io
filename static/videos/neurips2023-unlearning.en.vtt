@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:02.780 --> 00:00:10.420
+Can an age model behave as if 15 people had never appeared in its training data?
+
+00:00:10.420 --> 00:00:18.230
+The challenge scored forgetting alongside accuracy on retained and unseen examples.
+
+00:00:18.230 --> 00:00:27.130
+Retraining gives different outputs across runs. The challenge compared distributions over 512 runs.
+
+00:00:27.130 --> 00:00:35.370
+One hypothesis is that resetting the same weights with FIM produces too little variation.
+
+00:00:35.370 --> 00:00:42.750
+Random resets might give a wider spread of outputs across those runs.
+
+00:00:43.550 --> 00:00:51.850
+Keep the final classifier and projection shortcuts out of the pool of layers we can reset.
+
+00:00:51.850 --> 00:01:00.020
+Draw six convolutional layers with replacement. Reset them without using the forget set.
+
+00:01:00.020 --> 00:01:08.120
+Add a little noise to the retained images. Both submissions used a noise scale of 0.01.
+
+00:01:08.120 --> 00:01:15.820
+On those images, train the edited model to reproduce the original model’s logits.
+
+00:01:15.820 --> 00:01:23.600
+Mean squared error uses the whole logit vector. It scored higher here than CE or L1.
+
+00:01:24.400 --> 00:01:31.900
+Would resetting twice as much of the network in one step improve the score?
+
+00:01:31.900 --> 00:01:39.870
+A bigger reset can make recovery harder. A single 20% reset scored below a 10% reset.
+
+00:01:39.870 --> 00:01:47.430
+Try a smaller reset followed by recovery. Repeat the cycle three or four times.
+
+00:01:47.430 --> 00:01:55.480
+Each round gives the model a chance to regain accuracy on the examples it should retain.
+
+00:01:56.280 --> 00:02:04.880
+In the ablation, random resets scored 0.0617. FIM scored 0.0486 and fine-tuning 0.0496.
+
+00:02:04.880 --> 00:02:14.150
+Three cycles scored 0.0856. Excluding the final layer and projection shortcuts raised it to 0.0969.
+
+00:02:14.930 --> 00:02:23.180
+The challenge data were private. These MUFAC plots show a shift after fine-tuning.
+
+00:02:23.180 --> 00:02:31.580
+On MUFAC, both methods moved the distribution closer to the retrained model’s outputs.
+
+00:02:32.370 --> 00:02:41.180
+Both submissions improved on fine-tuning. Our team placed 8th of 1,121 on the private board.
+
+00:02:41.980 --> 00:02:50.730
+Repeat a small random reset and a recovery step. Only the retained data are needed for that step.
+
+00:02:50.730 --> 00:02:59.070
+The score depends on this challenge’s metric. Why random resets helped remains a hypothesis.
