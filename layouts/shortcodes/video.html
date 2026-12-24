@@ -1,0 +1,46 @@
+{{- /*
+  Self-hosted explainer video (mp4 in static/videos/).
+  {{< video src="/videos/x.mp4" poster="/videos/x.jpg" title="..." caption="..." >}}
+  src is required. poster, title (accessible name) and caption (markdown) are optional.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- if not $src }}{{ errorf "video shortcode: missing src in %s" .Position }}{{ end -}}
+{{- $caption := .Get "caption" -}}
+{{- $title := .Get "title" | default (.Page.Title) -}}
+{{- $cues := printf "%s.%s.vtt" (strings.TrimSuffix ".mp4" $src) .Page.Lang -}}
+<figure class="paper-video">
+<div class="paper-video-stage">
+<video controls playsinline preload="metadata"{{ with .Get "poster" }} poster="{{ . | relURL }}"{{ end }} aria-label="{{ $title }}">
+<source src="{{ $src | relURL }}" type="video/mp4">
+{{- if fileExists (printf "static/%s" (strings.TrimPrefix "/" $cues)) }}
+<track kind="subtitles" src="{{ $cues | relURL }}" srclang="{{ .Page.Lang }}" label="{{ .Page.Language.LanguageName }}">
+{{- end }}
+<a href="{{ $src | relURL }}">{{ $title }} (mp4)</a>
+</video>
+<button type="button" class="paper-video-play" aria-label="Play · {{ $title }}" hidden>
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4.5 20,12 7,19.5"/></svg>
+</button>
+</div>
+{{- with $caption }}
+<figcaption>{{ . | markdownify }}</figcaption>
+{{- end }}
+</figure>
+{{- if eq .Page.Section "projects" }}
+<nav class="paper-sections" aria-label="Paper sections">
+  {{- if eq (.Get "nav") "project" }}
+  <a href="#abstract">Abstract</a>
+  <a href="#motivation">Principles</a>
+  <a href="#method">Method</a>
+  <a href="#quantitative">Quantitative</a>
+  <a href="#qualitative">Qualitative</a>
+  {{- else }}
+  {{- if .Get "presentation" }}
+  <a href="#presentation">Presentation</a>
+  {{- end }}
+  <a href="#overview">Overview</a>
+  <a href="#method">Method</a>
+  <a href="#results">Results</a>
+  <a href="#abstract">Abstract</a>
+  {{- end }}
+</nav>
+{{- end }}

@@ -1,0 +1,56 @@
+WEBVTT
+
+00:00:02.850 --> 00:00:11.000
+In cross-attention, QK weights route where tokens go, while a fixed OV operator writes what each token adds.
+
+00:00:11.000 --> 00:00:19.450
+SVD ablates rank-one linear components of the operator. In this sketch, both concepts project onto the removed one.
+
+00:00:20.300 --> 00:00:29.250
+IsoProbe decomposes each head's OV write into an overcomplete dictionary of output directions d_j and sparse codes s(x).
+
+00:00:29.250 --> 00:00:38.480
+The encoder keeps at most k = 16 of 8,192 directions via ReLU and TopK; active directions sum tip-to-tail to T_θ(x).
+
+00:00:38.480 --> 00:00:46.600
+Two tokens share the same dictionary of directions. Suppressing one entry moves only tokens that activate it.
+
+00:00:47.450 --> 00:00:56.000
+COCO embeddings cluster in narrow regions of direction space, which can leave other directions weakly constrained.
+
+00:00:56.000 --> 00:01:04.520
+IsoProbe samples isotropic Gaussian probes x ~ N(0, I), covering all input directions equally—no text or images.
+
+00:01:04.520 --> 00:01:12.980
+Each probe passes through frozen W_OV and the transcoder, minimizing squared error across all 195 heads of SD v2.1.
+
+00:01:13.830 --> 00:01:22.430
+On SD v2.1, IsoProbe keeps principal fidelity > 0.9 and decoder coverage ≈ 0.99, vs 0.47 for COCO-trained models.
+
+00:01:22.430 --> 00:01:31.230
+On real CLIP tokens, COCO leads frequent caption words, while IsoProbe stays higher and consistent on unseen tokens.
+
+00:01:31.230 --> 00:01:38.920
+At matched target change across 30 prompts, IsoProbe gives lower mean non-target interference than SVD.
+
+00:01:39.770 --> 00:01:49.280
+Apple and pear share these ten heads but recruit different codes. Code overlap is 86.1% across positions, 27.2% across objects.
+
+00:01:49.280 --> 00:01:58.950
+Suppressing 125 apple entries turns the red fruit pear-shaped; suppressing 120 pear entries rounds the green fruit like an apple.
+
+00:01:58.950 --> 00:02:06.830
+Replacing dog entries with cat entries gives a partial hybrid at 100 and a complete category shift at 500.
+
+00:02:07.680 --> 00:02:17.330
+OV dictionaries also expose implicit occupation gender z-scores; steering along this direction shifts apparent gender (α = ±0.5).
+
+00:02:17.330 --> 00:02:26.200
+Suppressing 50 safety entries per head cuts I2P ASR 14.63% → 1.80% and MMA 20.40% → 1.90%, while FID rises 40.02 → 43.52.
+
+00:02:27.050 --> 00:02:36.650
+Takeaway: probe fixed OV operators isotropically, learn sparse writing directions, and test shared-head contributions selectively.
+
+00:02:36.650 --> 00:02:45.970
+Caveats: learned directions are not units of the original model, substitution adds error, and non-target appearance can change.
+

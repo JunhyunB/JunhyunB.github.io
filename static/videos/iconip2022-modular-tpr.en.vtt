@@ -1,0 +1,65 @@
+WEBVTT
+
+00:00:02.780 --> 00:00:10.650
+John always gets a number during training. Can the model remember John with an apple?
+
+00:00:11.130 --> 00:00:19.820
+Some names occur with both numbers and fruit. Their fraction is the bridge between the two sets.
+
+00:00:19.820 --> 00:00:28.020
+Test familiar pairings, then swap the categories. Fewer shared names make the swap harder.
+
+00:00:28.500 --> 00:00:36.650
+DNC and FWM score much lower on swapped pairs than on familiar ones.
+
+00:00:37.430 --> 00:00:46.330
+Bind a name to an item with an outer product. Add these pairs to one shared memory matrix.
+
+00:00:46.330 --> 00:00:54.630
+A query for John can retrieve a mixture of his item and Mary’s. What sets the proportions?
+
+00:00:54.630 --> 00:01:02.130
+At 90 degrees, the query ignores Mary’s role. Only John’s number comes back.
+
+00:01:02.130 --> 00:01:09.970
+Tilt the two roles toward each other. Now part of Mary’s item enters John’s answer.
+
+00:01:09.970 --> 00:01:18.070
+Restore the right angle and give John an apple. The same query now retrieves the apple.
+
+00:01:18.070 --> 00:01:26.130
+This memory can handle the swap in principle. What kind of roles does the encoder learn?
+
+00:01:26.930 --> 00:01:35.500
+A model trained only to fit the pairs it has seen is not prepared for pairs it has never seen.
+
+00:01:35.500 --> 00:01:43.530
+Our encoder has several recurrent modules. Only the selected ones update at each step.
+
+00:01:43.530 --> 00:01:52.270
+The encoder supplies roles, items and queries. These vectors control what memory stores and reads.
+
+00:01:53.070 --> 00:02:01.300
+Do the learned queries separate the names? Ideally, only the diagonal entries are bright.
+
+00:02:01.300 --> 00:02:10.270
+FWM shows overlap between different names. Our modular encoder learns nearly orthogonal roles.
+
+00:02:10.750 --> 00:02:18.630
+Now hold the fruit fixed and change the name. How similar are the retrieved vectors?
+
+00:02:18.630 --> 00:02:27.450
+The modular model returns more consistent vectors for the same fruit across different names.
+
+00:02:28.230 --> 00:02:36.620
+When 30% or 50% of names span both sets, our model generalizes to the swapped pairs.
+
+00:02:36.620 --> 00:02:44.750
+With just 10% of names shared, a gap remains between familiar and swapped pairs.
+
+00:02:45.230 --> 00:02:53.370
+On catbAbI, our model reached 96.63%. Our own FWM run reached 94.94%.
+
+00:02:54.150 --> 00:03:02.330
+Modular encoding helped with new pairings. Very few shared names still posed a challenge.
+

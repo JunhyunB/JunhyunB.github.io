@@ -1,0 +1,56 @@
+{{- $uid := printf "isoqual-%d" .Ordinal -}}
+<figure class="fig-interactive" id="{{ $uid }}">
+  <div class="fig-plate">
+    <div class="fig-controls" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:0.85rem;padding-bottom:0.65rem;border-bottom:1px solid rgba(26,28,32,0.07);">
+      <div class="fig-stops" role="tablist" aria-label="Qualitative intervention viewer">
+        <button type="button" class="fig-chip-btn" role="tab" data-tab="fig4" aria-pressed="true">Shared-Head Suppression (Fig. 4)</button>
+        <button type="button" class="fig-chip-btn" role="tab" data-tab="fig5b" aria-pressed="false">Cross-Concept Patching (Fig. 5b)</button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Figure 4 (Transcoder substitution) -->
+    <div data-pane="fig4">
+      <div class="qual-grid">
+        <figure>
+          <img src="/images/iclr2027/fig4a-baseline.webp" width="512" height="512" loading="lazy" decoding="async" alt="Baseline generation: red apple on the left and green pear on the right.">
+          <figcaption>Baseline</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/iclr2027/fig4b-zero-apple.webp" width="512" height="512" loading="lazy" decoding="async" alt="Suppressing 125 apple entries gives the red fruit a pear-like contour while preserving the green pear.">
+          <figcaption style="color:#B84327;">Suppress apple (125 entries)</figcaption>
+        </figure>
+        <figure>
+          <img src="/images/iclr2027/fig4c-zero-pear.webp" width="512" height="512" loading="lazy" decoding="async" alt="Suppressing 120 pear entries rounds the green fruit like an apple while preserving the red apple.">
+          <figcaption style="color:#2A6F4E;">Suppress pear (120 entries)</figcaption>
+        </figure>
+      </div>
+      <div class="fig-readout-row" style="margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid rgba(26,28,32,0.07);justify-content:center;">
+        <span>Stable Diffusion v2.1 · Top-10 shared OV heads · transcoder substitution</span>
+      </div>
+    </div>
+
+    <!-- Tab 2: Figure 5b Cross-Concept Patching -->
+    <div data-pane="fig5b" style="display:none;">
+      <img src="/images/iclr2027/fig5b-patching.webp" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border-radius:8px;margin:0;" alt="Original dog image, hybrid after replacing 100 entries, and cat after replacing 500 entries across 195 heads.">
+      <div class="fig-readout-row" style="margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid rgba(26,28,32,0.07);justify-content:center;">
+        <span>Dog entries replaced with cat entries across all 195 heads (0 / 100 / 500 entries)</span>
+      </div>
+    </div>
+  </div>
+  <figcaption><strong>Interactive qualitative comparison viewer.</strong> Switch between shared-head suppression under transcoder substitution (Figure 4) and cross-concept patching across all 195 heads (Figure 5b). Click any figure to enlarge.</figcaption>
+</figure>
+<script>
+(function () {
+  var root = document.getElementById('{{ $uid }}');
+  if (!root) return;
+  var tabs = root.querySelectorAll('[data-tab]');
+  var panes = root.querySelectorAll('[data-pane]');
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.dataset.tab;
+      tabs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === target ? 'true' : 'false'); });
+      panes.forEach(function (p) { p.style.display = p.dataset.pane === target ? '' : 'none'; });
+    });
+  });
+})();
+</script>
